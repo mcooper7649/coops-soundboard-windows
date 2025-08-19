@@ -21,7 +21,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
   const handleSettingChange = async (key: keyof AppSettings, value: any) => {
     const newSettings = { ...localSettings, [key]: value };
-    setLocalSettings(newSettings);
     
     // Handle loopback settings immediately
     if (key === 'enableSpeakerLoopback') {
@@ -31,30 +30,36 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
         } else {
           await (window as any).electronAPI.disableSpeakerLoopback();
         }
+        // Update local state after successful IPC call
+        setLocalSettings(newSettings);
+        onUpdateSettings(newSettings);
       } catch (error) {
         console.error('Failed to toggle speaker loopback:', error);
-        // Revert the setting if it failed
-        setLocalSettings(prev => ({ ...prev, [key]: !value }));
+        // Don't revert the setting, just log the error
+        // The button state will remain as the user intended
         return;
       }
-    }
-    
-    if (key === 'enableHeadphoneLoopback') {
+    } else if (key === 'enableHeadphoneLoopback') {
       try {
         if (value) {
           await (window as any).electronAPI.enableHeadphoneLoopback();
         } else {
           await (window as any).electronAPI.disableHeadphoneLoopback();
         }
+        // Update local state after successful IPC call
+        setLocalSettings(newSettings);
+        onUpdateSettings(newSettings);
       } catch (error) {
         console.error('Failed to toggle headphone loopback:', error);
-        // Revert the setting if it failed
-        setLocalSettings(prev => ({ ...prev, [key]: !value }));
+        // Don't revert the setting, just log the error
+        // The button state will remain as the user intended
         return;
       }
+    } else {
+      // For non-loopback settings, update immediately
+      setLocalSettings(newSettings);
+      onUpdateSettings(newSettings);
     }
-    
-    onUpdateSettings(newSettings);
   };
 
   const handleSave = () => {

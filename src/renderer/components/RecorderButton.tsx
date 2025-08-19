@@ -55,6 +55,30 @@ const RecorderButton: React.FC<RecorderButtonProps> = ({
     }
   };
 
+  // Reset pressed state when recording stops externally
+  useEffect(() => {
+    if (!isRecording) {
+      setIsPressed(false);
+    }
+  }, [isRecording]);
+
+  // Safety timeout to detect stuck recording state
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    
+    if (isRecording) {
+      timeout = setTimeout(() => {
+        console.warn('Recording state has been active for 30+ seconds - possible stuck state');
+        // Force reset the pressed state
+        setIsPressed(false);
+      }, 30000);
+    }
+
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
+  }, [isRecording]);
+
   const handleTouchStart = (e: React.TouchEvent) => {
     e.preventDefault();
     if (!isRecording) {
@@ -185,6 +209,20 @@ const RecorderButton: React.FC<RecorderButtonProps> = ({
             : 'Press and hold to record'
           }
         </p>
+        
+        {/* Emergency stop button for stuck recordings */}
+        {isRecording && (
+          <button
+            onClick={() => {
+              setIsPressed(false);
+              onStop();
+            }}
+            className="mt-2 px-3 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors duration-200"
+            title="Emergency stop - use if recording gets stuck"
+          >
+            Emergency Stop
+          </button>
+        )}
       </div>
 
       {/* Recording status */}

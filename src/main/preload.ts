@@ -80,6 +80,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   startSystemAudioCapture: () => ipcRenderer.invoke(IPC_CHANNELS.START_SYSTEM_AUDIO_CAPTURE),
   stopSystemAudioCapture: () => ipcRenderer.invoke(IPC_CHANNELS.STOP_SYSTEM_AUDIO_CAPTURE),
   
+  // Windows audio setup helpers
+  enableStereoMix: () => ipcRenderer.invoke('enable-stereo-mix'),
+  getWindowsAudioHelp: () => ipcRenderer.invoke('get-windows-audio-help'),
+  
   // Audio loopback management
   enableSpeakerLoopback: () => ipcRenderer.invoke(IPC_CHANNELS.ENABLE_SPEAKER_LOOPBACK),
   disableSpeakerLoopback: () => ipcRenderer.invoke(IPC_CHANNELS.DISABLE_SPEAKER_LOOPBACK),
@@ -135,6 +139,8 @@ declare global {
       getAutostartStatus: () => Promise<{ isInstalled: boolean; isEnabled: boolean; isActive: boolean }>;
       startSystemAudioCapture: () => Promise<void>;
       stopSystemAudioCapture: () => Promise<any>;
+      enableStereoMix: () => Promise<{ success: boolean; message: string; details?: string }>;
+      getWindowsAudioHelp: () => Promise<{ title: string; steps: string[]; tips: string[] }>;
       onRecordingStateChanged: (callback: (state: any) => void) => void;
       onPlaybackStateChanged: (callback: (state: any) => void) => void;
       onClipSaved: (callback: (clip: any) => void) => void;

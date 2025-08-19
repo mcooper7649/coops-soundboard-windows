@@ -23,7 +23,8 @@ const SoundboardApp: React.FC = () => {
     renameClip,
     settings,
     updateSettings,
-    audioDevices
+    audioDevices,
+    emergencyResetRecording
   } = useAudioManager();
 
   const [showSettings, setShowSettings] = useState(false);
@@ -40,6 +41,7 @@ const SoundboardApp: React.FC = () => {
       await startRecording();
       toast.success('Recording started');
     } catch (error) {
+      console.error('Recording start error:', error);
       toast.error('Failed to start recording');
     }
   };
@@ -49,6 +51,7 @@ const SoundboardApp: React.FC = () => {
       await stopRecording();
       toast.success('Recording saved');
     } catch (error) {
+      console.error('Recording stop error:', error);
       toast.error('Failed to save recording');
     }
   };
@@ -82,6 +85,15 @@ const SoundboardApp: React.FC = () => {
       toast.success('Clip renamed');
     } catch (error) {
       toast.error('Failed to rename clip');
+    }
+  };
+
+  const handleEmergencyReset = async () => {
+    try {
+      await emergencyResetRecording();
+      toast.success('Recording state reset');
+    } catch (error) {
+      toast.error('Failed to reset recording state');
     }
   };
 
@@ -177,6 +189,26 @@ const SoundboardApp: React.FC = () => {
                   onStart={handleRecordingStart}
                   onStop={handleRecordingStop}
                 />
+                
+                {/* Emergency reset button for stuck recordings */}
+                {recordingState.isRecording && (
+                  <div className="mt-4 text-center">
+                    <button
+                      onClick={handleEmergencyReset}
+                      className="px-4 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors duration-200 flex items-center justify-center space-x-2 mx-auto"
+                      title="Emergency reset - use if recording gets stuck"
+                    >
+                      <span>🚨</span>
+                      <span>Emergency Reset Recording</span>
+                    </button>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Use this if the recording button gets stuck
+                    </p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                      Keyboard shortcut: Ctrl+Shift+R
+                    </p>
+                  </div>
+                )}
                 
                 {/* System Audio Buffer Delay Setting */}
                 {settings.enableSystemAudioCapture && (

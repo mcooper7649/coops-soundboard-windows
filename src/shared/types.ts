@@ -36,6 +36,7 @@ export interface AppSettings {
   enableSpeakerLoopback: boolean; // New field for speaker audio loopback
   enableHeadphoneLoopback: boolean; // New field for headphone audio loopback
   systemAudioBufferDelay: number; // Buffer delay for system audio recording (ms)
+  systemAudioVolumeBoost: number; // Volume boost multiplier for system audio capture (1.0 = no boost, 3.0 = 3x boost)
 }
 
 export interface RecordingState {

@@ -26,6 +26,7 @@ declare global {
       disableSpeakerLoopback: () => Promise<boolean>;
       enableHeadphoneLoopback: () => Promise<boolean>;
       disableHeadphoneLoopback: () => Promise<boolean>;
+      emergencyResetRecording: () => Promise<boolean>;
       onRecordingStateChanged: (callback: (state: any) => void) => void;
       onPlaybackStateChanged: (callback: (state: any) => void) => void;
       onClipSaved: (callback: (clip: any) => void) => void;
@@ -61,7 +62,8 @@ export const useAudioManager = () => {
     enableAutoStart: false,
     enableSpeakerLoopback: true,
     enableHeadphoneLoopback: true,
-    systemAudioBufferDelay: 300 // Default 300ms buffer delay for system audio recording
+    systemAudioBufferDelay: 300, // Default 300ms buffer delay for system audio recording
+    systemAudioVolumeBoost: 3.0 // Default volume boost for system audio capture
   });
   const [audioDevices, setAudioDevices] = useState<AudioDevice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -166,15 +168,24 @@ export const useAudioManager = () => {
 
   // Audio recording functions
   const startRecording = useCallback(async () => {
+    console.log('=== STARTING RECORDING ===');
+    console.log('Settings:', {
+      enableSystemAudioCapture: settings.enableSystemAudioCapture,
+      inputDeviceId: settings.inputDeviceId
+    });
+    
     try {
       // Check if system audio capture is enabled
       if (settings.enableSystemAudioCapture && settings.inputDeviceId) {
+        console.log('Using system audio capture...');
         // Use system audio capture
         await window.electronAPI.startSystemAudioCapture();
       } else {
+        console.log('Using regular microphone recording...');
         // Use regular microphone recording
         await window.electronAPI.startRecording();
       }
+      console.log('Recording started successfully');
     } catch (error) {
       console.error('Failed to start recording:', error);
       throw error;
@@ -182,15 +193,20 @@ export const useAudioManager = () => {
   }, [settings.enableSystemAudioCapture, settings.inputDeviceId]);
 
   const stopRecording = useCallback(async () => {
+    console.log('=== STOPPING RECORDING ===');
+    
     try {
       // Check if system audio capture is enabled
       if (settings.enableSystemAudioCapture && settings.inputDeviceId) {
+        console.log('Stopping system audio capture...');
         // Use system audio capture stop
         await window.electronAPI.stopSystemAudioCapture();
       } else {
+        console.log('Stopping regular microphone recording...');
         // Use regular microphone recording stop
         await window.electronAPI.stopRecording();
       }
+      console.log('Recording stopped successfully');
     } catch (error) {
       console.error('Failed to stop recording:', error);
       throw error;
@@ -366,6 +382,26 @@ export const useAudioManager = () => {
     }
   }, []);
 
+  // Emergency recording reset function
+  const emergencyResetRecording = useCallback(async () => {
+    try {
+      const success = await window.electronAPI.emergencyResetRecording();
+      if (success) {
+        // Force reset the recording state
+        setRecordingState({
+          isRecording: false,
+          duration: 0,
+          startTime: undefined
+        });
+        console.log('Emergency recording reset completed');
+      }
+      return success;
+    } catch (error) {
+      console.error('Failed to emergency reset recording:', error);
+      throw error;
+    }
+  }, []);
+
   return {
     clips,
     recordingState,
@@ -387,6 +423,7 @@ export const useAudioManager = () => {
     enableSpeakerLoopback,
     disableSpeakerLoopback,
     enableHeadphoneLoopback,
-    disableHeadphoneLoopback
+    disableHeadphoneLoopback,
+    emergencyResetRecording
   };
 };

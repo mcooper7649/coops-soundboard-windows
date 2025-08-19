@@ -5,18 +5,22 @@
   "main": "dist/main/main/main.js",
   "homepage": "./",
   "scripts": {
-    "start": "npm run setup:audio && concurrently \"npm run build:main\" \"npm run build:renderer\" \"npm run electron\"",
-    "dev": "npm run setup:audio && concurrently \"npm run watch:main\" \"npm run watch:renderer\" \"npm run electron\"",
-    "setup:audio": "./scripts/startup-virtual-audio.sh",
-    "audio:setup": "npm run setup:audio",
+    "start": "concurrently \"npm run build:main\" \"npm run build:renderer\" \"npm run electron\"",
+    "dev": "concurrently \"npm run watch:main\" \"npm run build:renderer\" \"npm run electron\"",
     "build": "npm run build:main && npm run build:renderer",
     "build:main": "tsc -p tsconfig.main.json && node scripts/fix-imports.js",
     "build:renderer": "webpack --mode production",
     "watch:main": "tsc -p tsconfig.main.json --watch",
     "watch:renderer": "webpack --mode development --watch",
     "electron": "wait-on dist/renderer/index.html && electron . --no-sandbox",
-    "test:audio": "node scripts/test-audio.js",
+    "test:audio": "node scripts/test-audio-windows.js",
     "test:audio:simple": "node scripts/test-audio-simple.js",
+    "test:audio:enhanced": "node scripts/test-audio-windows-enhanced.js",
+    "test:recording": "node scripts/test-recording-windows.js",
+    "test:discord": "node scripts/test-discord-audio-fix.js",
+    "test:devices": "node scripts/test-audio-devices.js",
+    "install:vb-cable": "scripts\\install-vb-cable.bat",
+    "install:vb-cable:ps": "powershell -ExecutionPolicy Bypass -File scripts\\install-vb-cable.ps1",
     "pack": "npm run build && electron-builder",
     "dist": "npm run build && electron-builder --publish=never",
     "postinstall": "electron-builder install-app-deps"
@@ -51,7 +55,6 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-hot-toast": "^2.4.1",
-    "speaker": "^0.5.5",
     "style-loader": "^3.3.3",
     "tailwindcss": "^3.4.0",
     "ts-loader": "^9.5.1",
@@ -76,7 +79,8 @@
       "category": "public.app-category.music"
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "src/assets/icon.ico"
     },
     "linux": {
       "target": "AppImage"
